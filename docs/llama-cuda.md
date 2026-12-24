@@ -9,7 +9,7 @@
 |---|---|
 | 卡 | GTX 1050 Ti，4096 MiB，compute cap 6.1（sm_61），4 GB |
 | CUDA | /usr/local/cuda-12.8/bin/nvcc |
-| 源码 | `~/llama.cpp-build/llama.cpp-master` |
+| 源码 | `https://github.com/ggml-org/llama.cpp`（本机 clone 在 `~/llama.cpp-build/llama.cpp-master`） |
 | 构建目录 | `build/`（CUDA）、`build-musa/`（S80，见 docs/musa-s80.md） |
 | 二进制 | `build/bin/llama-server`（含 `libggml-cuda.so`） |
 

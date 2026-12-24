@@ -13,7 +13,7 @@ DreamerV3（官方 JAX 实现，`danijar/dreamerv3`，MIT）。本仓库在
 
 | 项 | 值 |
 |---|---|
-| 代码 | `~/dreamerv3`（commit e01491f） |
+| 代码 | https://github.com/danijar/dreamerv3（clone 到 `~/dreamerv3`，commit e01491f） |
 | venv | `~/venvs/dreamer`，Python 3.12.3 |
 | 依赖 | jax 0.4.33、jaxlib 0.4.33、**jax-cuda12-plugin 0.4.33 + jax-cuda12-pjrt**、**nvidia-cudnn-cu12 9.29**、optax 0.2.2 |
 | 必须 | 缺 `nvidia-cudnn-cu12` 会报 `DNN init failed`——不是装了 jax 就行 |

@@ -2,10 +2,18 @@
 
 状态（2026-12-23 实测）：**8/8 验证全过**。
 
-> 脚本与验证代码在另一个仓库：
-> [China_stock_regression_check](https://github.com/adsp21065/China_stock_regression_check)
-> —— 见其中 `deploy/musa/`（安装/启动脚本）与 `~/musa_test/`（验证套件，未入库）。
-> 本文件只保留结论。
+> 验证脚本在本仓库 `verify/musa/`；安装/启动脚本在本仓库 `deploy-musa/`。
+> 两者都是实测用过的原件，路径里的 `~/...` 是作者机器上的位置，你可以换成自己的。
+
+## 东西从哪来（网上地址）
+
+| 要装什么 | 从哪拿 | 怎么拿 |
+|---|---|---|
+| **MUSA SDK 4.3.0** + 驱动 3.3.0 + muDNN 3.1.0 + MTML 2.2.0 | https://developer.mthreads.com/sdk/download/musa | 网页选 MUSA SDK 4.3.0（要注册/登录）；下载后解压，驱动在 `MT_Linux_Driver_*`、muDNN 在 `muDNN_*`、MTML 在 `MTML_*` |
+| **torch_musa v2.5.0**（S80 专用） | https://github.com/MooreThreads/torch_musa/releases/tag/v2.5.0 | 下 `S80-v2.5.0-4.2.0.tar.gz`（254.8 MB，含 cp310 的 torch + torch_musa 两个 whl）；直连慢可走 `https://gh-proxy.com/https://github.com/...`（不支持 `-C` 续传，整包重下，核对字节数 254835380） |
+| **llama.cpp** | https://github.com/ggml-org/llama.cpp | `git clone`，然后 `-DGGML_MUSA=ON -DMUSA_ARCHITECTURES=21` 编（见下文） |
+| **Qwen2-VL-7B-Instruct GGUF** | https://huggingface.co/lmstudio-community/Qwen2-VL-7B-Instruct-GGUF | `hf download lmstudio-community/Qwen2-VL-7B-Instruct-GGUF --local-dir <dir>`（要 Q4_K_M + mmproj） |
+| CPython 3.10（wheel 是 cp310） | https://github.com/astral-sh/uv | `uv python install 3.10` |
 
 | 项 | 值 |
 |---|---|
@@ -22,8 +30,7 @@
 ## 怎么用
 
 ```bash
-sg render -c 'musa_py.sh your_script.py'
-# musa_py.sh 见 China_stock_regression_check 的 deploy/musa/
+sg render -c 'deploy-musa/musa_py.sh your_script.py'   # 脚本在本仓库 deploy-musa/
 ```
 
 `musa_py.sh` 会设置 PATH/LD_LIBRARY_PATH、清掉 PYTHONPATH、cd /tmp（torch_musa 要求在
@@ -101,27 +108,27 @@ build-musa/bin/llama-server --list-devices
 `--list-devices` 的 MUSA0 是 16.3 GB（16384 MiB 粒度）；`MUSA_ARCHITECTURES=21` 对应
 MTT S70/S80/S3000（`ggml-musa/CMakeLists.txt` 里标注 21 已 deprecated 但可用）。
 
-启动脚本 `deploy/musa/start_vlm_server.sh`、systemd 单元 `deploy/musa/vlm-server.service`
-（都在 China_stock_regression_check 仓库；用户级，需自行拷到 `~/.config/systemd/user/` 并 enable）。
+启动脚本 `deploy-musa/start_vlm_server.sh`、systemd 单元 `deploy-musa/vlm-server.service`
+（都在本仓库；用户级，需自行拷到 `~/.config/systemd/user/` 并 enable）。
 
 ```bash
 # 当前在跑：Qwen2-VL-7B-Instruct GGUF（-ngl 99 -t 8 -c 4096，端口 8092）
 curl -s http://127.0.0.1:8092/health     # {"status":"ok"}
 ```
 
-远程调用看 `deploy/musa/call_vlm_remote.sh`（HTTP，无鉴权，仅内网；主机填你自己的 S80 地址 + `:8092`）。
+远程调用看 `deploy-musa/call_vlm_remote.sh`（HTTP，无鉴权，仅内网；主机填你自己的 S80 地址 + `:8092`）。
 
-## 文件位置（本机）
+## 仓库里有什么
 
-- 验证套件在 `~/musa_test/`（未入库）：`vadd.cu`、`mublas_sgemm.cu`、`torch_sanity.py`、
-  `which_op.py/which_op2.py`、`block_test.py`、`verify_torch_musa.py`（8 项验收）、
-  `gen_musolver_shim.py`、`musolver_shim.c`
-- 脚本在 [China_stock_regression_check](https://github.com/adsp21065/China_stock_regression_check)
-  的 `deploy/musa/`：`musa_py.sh`、`musa_env.sh`、`start_vlm_server.sh`、`call_vlm_remote.sh`、
+- `verify/musa/` — 验证套件（原作者机器上的 `~/musa_test/`）：`vadd.cu`、`mublas_sgemm.cu`、
+  `torch_sanity.py`、`which_op.py` / `which_op2.py`、`block_test.py`、
+  `verify_torch_musa.py`（8 项验收）、`gen_musolver_shim.py`、`musolver_shim.c`、
+  `bench_7b.py`、`profile_*.py`、`run_qwen*.py` 等
+- `deploy-musa/` — `musa_py.sh`、`musa_env.sh`、`start_vlm_server.sh`、`call_vlm_remote.sh`、
   `postboot_mt_check.sh`、`stop_dm_for_s80.sh`、`persist_no_gdm.sh`、`reload_mtgpu.sh`、
   `patch_bashrc.py`、`vlm-server.service`
-- `~/musa_sdk_430/` — SDK 解压目录（driver/MTML/muDNN/toolkit）
-- `~/torch_musa_dl/` — wheel 下载缓存
+- 脚本里的 `/home/ubuntu/...` 是作者机器的绝对路径，**照抄请改成你自己的家目录**
+  （`deploy-musa/*.sh` 的 sudo 用 `${SUDO_PASS:-}`，没设会交互输入）
 
 ## 没做
 

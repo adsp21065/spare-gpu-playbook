@@ -11,7 +11,14 @@ embedding、分类、量化、事件打标……这些活不需要主脑干，�
 
 ⚠ 不是 benchmark 榜单。里面每个数字都标了「实测」还是「估的/没验证」。别把估的当实测。
 
-## 目录
+## 仓库里有什么
+
+| 目录 | 内容 |
+|---|---|
+| [docs/](docs/) | 手册正文（cards / agent-integration / musa-s80 / llama-cuda / dreamerv3） |
+| [deploy-musa/](deploy-musa/) | S80 的安装/启动脚本 + `vlm-server.service` |
+| [verify/musa/](verify/musa/) | S80 的验证套件（原作者的 `~/musa_test/`）：8 项验收、算子覆盖扫描、bench |
+| [SKILL.md](SKILL.md) | 给 agent 装的一层壳（`hermes skills install <raw URL>`） |
 
 | 文件 | 内容 |
 |---|---|
