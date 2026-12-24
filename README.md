@@ -15,6 +15,7 @@ embedding、分类、量化、事件打标……这些活不需要主脑干，�
 
 | 文件 | 内容 |
 |---|---|
+| [SKILL.md](SKILL.md) | **给 agent 装的一层壳**（Hermes skill）：`hermes skills install <本仓库 SKILL.md 的 raw URL>` 即可 |
 | [docs/cards.md](docs/cards.md) | **四张卡对照表**：显存 / 算力 / 能跑什么 / 放不进什么 |
 | [docs/agent-integration.md](docs/agent-integration.md) | **agent 怎么用**：端点怎么开、怎么选卡、显存守卫、超时、失败回退 |
 | [docs/musa-s80.md](docs/musa-s80.md) | 摩尔 MTT S80（MUSA 4.3.0 + torch_musa）安装的 6 个坑、已知短板 |
