@@ -87,7 +87,8 @@ else:
 ```
 
 规则层（关键词正则）先跑、模型只补模糊条 —— 这样模型挂了整个流程不挂。
-参考实现：`China_stock_regression_check/tools/notice_tag.py`（19 条规则 + LLM 兜底）。
+参考实现：[China_stock_regression_check](https://github.com/adsp21065/China_stock_regression_check)
+的 `tools/notice_tag.py`（19 条规则 + LLM 兜底）。
 
 **容错**：`temperature=0`、`n_predict` 卡上限（别看它写 800）；
 大输入分块；并发别超 `-np`（本机 `-np 4`，实测约 0.62s/条）。
